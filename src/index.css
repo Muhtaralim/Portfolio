@@ -1,0 +1,201 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-canvas: #F6F8FC;
+  --color-surface: #FFFFFF;
+  --color-surface-subtle: #F0F3FA;
+  --color-navy: #0B1238;
+  --color-navy-soft: #152158;
+  --color-cobalt: #1E40C8;
+  --color-gold: #F5C431;
+  --color-gold-deep: #C99608;
+  --color-ink: #10183B;
+  --color-ink-muted: #586384;
+  --color-hairline: #E3E8F4;
+}
+
+:root {
+  --bg-canvas: #F6F8FC;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F0F3FA;
+  --bg-subtle-hover: #E5EBF8;
+  --bg-stage: #EDF1F9;
+  --text-primary: #0B1238;
+  --text-muted: #586384;
+  --border-hairline: #E3E8F4;
+  --accent-cobalt: #1E40C8;
+  --btn-primary-bg: #0B1238;
+  --btn-primary-hover: #1E40C8;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-navy);
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  button,
+  a[href] {
+    touch-action: manipulation;
+  }
+
+  button:not(:disabled),
+  a[href] {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-cobalt);
+    outline-offset: 2px;
+  }
+
+  /* Prevent unwanted iOS Safari auto-zoom when tapping text/search/password inputs */
+  @media (max-width: 639px) {
+    input,
+    textarea,
+    select {
+      font-size: 16px;
+    }
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.clip-hexagon {
+  clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+}
+
+/* Soft luminous architectural surface aura */
+.bg-monograph-canvas {
+  background-color: #F6F8FC;
+  background-image:
+    radial-gradient(ellipse 70% 45% at 15% 0%, rgba(30, 64, 200, 0.065), transparent 65%),
+    radial-gradient(ellipse 55% 40% at 88% 12%, rgba(245, 196, 49, 0.095), transparent 65%),
+    radial-gradient(ellipse 60% 45% at 50% 100%, rgba(11, 18, 56, 0.03), transparent 70%);
+}
+
+/* Subtle dark monograph banner atmosphere */
+.bg-imperial-banner {
+  background-color: #0B1238;
+  background-image:
+    radial-gradient(ellipse 65% 90% at 92% 10%, rgba(37, 72, 232, 0.34), transparent 65%),
+    radial-gradient(ellipse 45% 70% at 8% 100%, rgba(245, 196, 49, 0.14), transparent 65%);
+}
+
+/* Subtle architectural grid background */
+.bg-editorial-grid {
+  background-image:
+    linear-gradient(to right, rgba(11, 18, 56, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11, 18, 56, 0.03) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes cursorRipple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.8);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(4.2);
+    opacity: 0;
+  }
+}
+
+@keyframes auroraDriftOne {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(6%, 8%, 0) scale(1.08);
+  }
+}
+
+@keyframes auroraDriftTwo {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-7%, 6%, 0) scale(1.1);
+  }
+}
+
+@keyframes auroraDriftThree {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-5%, -7%, 0) scale(1.06);
+  }
+}
+
+@keyframes slowOrbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes slowOrbitReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #0b1238 !important;
+    overflow: visible !important;
+  }
+  html.printing-full-dossier #root {
+    display: none !important;
+  }
+  html.printing-full-dossier #full-dossier-print-root {
+    position: static !important;
+    inset: auto !important;
+    height: auto !important;
+    background: #ffffff !important;
+    display: block !important;
+  }
+}

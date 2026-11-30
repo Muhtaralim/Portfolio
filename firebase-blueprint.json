@@ -1,0 +1,374 @@
+{
+  "entities": {
+    "PortfolioProfile": {
+      "title": "PortfolioProfile",
+      "description": "Public competition monograph profile of the curator (no private PII).",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Full name of the curator."
+        },
+        "contestTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Contest title displayed on cover."
+        },
+        "groupName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Curated academic group code."
+        },
+        "specialty": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Academic specialty."
+        },
+        "university": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "University or institution name."
+        },
+        "teachingExperience": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Teaching experience label."
+        },
+        "curatorialExperience": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Curatorial experience label."
+        },
+        "values": {
+          "type": "array",
+          "description": "Bounded list (max 10 items) of pedagogical values."
+        },
+        "customPhotoDataUrl": {
+          "type": "string",
+          "maxLength": 500000,
+          "description": "Optional compressed data URL for custom portrait photo."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Explicit public portfolio visibility flag."
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Admin UID who updated the profile."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "fullName",
+        "contestTitle",
+        "groupName",
+        "specialty",
+        "university",
+        "teachingExperience",
+        "curatorialExperience",
+        "values",
+        "visibility",
+        "authorUid",
+        "updatedAt"
+      ]
+    },
+    "PortfolioNote": {
+      "title": "PortfolioNote",
+      "description": "Curator text note attached to one of the 15 portfolio sections.",
+      "type": "object",
+      "properties": {
+        "sectionId": {
+          "type": "number",
+          "description": "Portfolio section number (1 to 15)."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Note heading."
+        },
+        "content": {
+          "type": "string",
+          "maxLength": 15000,
+          "description": "Note body text."
+        },
+        "order": {
+          "type": "number",
+          "description": "Display order within section."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Explicit public portfolio visibility flag."
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Admin UID who created the note."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "sectionId",
+        "title",
+        "content",
+        "order",
+        "visibility",
+        "authorUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PortfolioReview": {
+      "title": "PortfolioReview",
+      "description": "Verified student, parent, or colleague testimonial in the Book of Gratitude.",
+      "type": "object",
+      "properties": {
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Name of testimonial author."
+        },
+        "authorRole": {
+          "type": "string",
+          "enum": ["student", "parent", "colleague"],
+          "description": "Category of author."
+        },
+        "authorMeta": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Short context such as group or title."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000,
+          "description": "Full text of the review or gratitude note."
+        },
+        "dateLabel": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Date or year label."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Explicit public portfolio visibility flag."
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Admin UID who added the testimonial."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "authorName",
+        "authorRole",
+        "authorMeta",
+        "message",
+        "dateLabel",
+        "visibility",
+        "authorUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PortfolioDocument": {
+      "title": "PortfolioDocument",
+      "description": "Metadata for an uploaded certificate, photo, or PDF document in a section.",
+      "type": "object",
+      "properties": {
+        "sectionId": {
+          "type": "number",
+          "description": "Portfolio section number (1 to 15)."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Human-readable document title."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Optional description or caption."
+        },
+        "dateLabel": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Date or year label."
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Original file name."
+        },
+        "fileType": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "MIME type."
+        },
+        "fileSize": {
+          "type": "number",
+          "description": "Byte size of stored payload."
+        },
+        "order": {
+          "type": "number",
+          "description": "Sort order within section."
+        },
+        "chunkCount": {
+          "type": "number",
+          "description": "Number of binary base64 chunks in subcollection (1 to 20)."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Explicit public portfolio visibility flag."
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Admin UID who uploaded the document."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "sectionId",
+        "title",
+        "description",
+        "dateLabel",
+        "fileName",
+        "fileType",
+        "fileSize",
+        "order",
+        "chunkCount",
+        "visibility",
+        "authorUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PortfolioDocumentChunk": {
+      "title": "PortfolioDocumentChunk",
+      "description": "Base64 binary slice (<= 650KB) belonging to a PortfolioDocument.",
+      "type": "object",
+      "properties": {
+        "index": {
+          "type": "number",
+          "description": "Zero-based chunk index (0 to 19)."
+        },
+        "data": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 650000,
+          "description": "Base64-encoded binary slice."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Explicit public portfolio visibility flag."
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Admin UID who uploaded the chunk."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": ["index", "data", "visibility", "authorUid", "createdAt"]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Server-provisioned admin role record.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Role identifier."
+        }
+      },
+      "required": ["role"]
+    }
+  },
+  "firestore": {
+    "/portfolioProfile/{profileId}": {
+      "schema": { "$ref": "#/entities/PortfolioProfile" },
+      "description": "Public curator profile monograph document ('main')."
+    },
+    "/portfolioNotes/{noteId}": {
+      "schema": { "$ref": "#/entities/PortfolioNote" },
+      "description": "Public text blocks per portfolio section."
+    },
+    "/portfolioReviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/PortfolioReview" },
+      "description": "Public testimonials in the Book of Gratitude."
+    },
+    "/portfolioDocuments/{docId}": {
+      "schema": { "$ref": "#/entities/PortfolioDocument" },
+      "description": "Metadata for uploaded certificates, photos, and PDF documents."
+    },
+    "/portfolioDocuments/{docId}/chunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/PortfolioDocumentChunk" },
+      "description": "Binary base64 chunks belonging to a parent PortfolioDocument."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Admin role allowlist (read-only by self, never client-writable)."
+    }
+  }
+}

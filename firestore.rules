@@ -1,0 +1,252 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global Default-Deny Catch-All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ==================== Global Hardened Primitives ====================
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'dakoasylbek2003@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // ==================== Validation Blueprints ====================
+    function isValidProfile(data) {
+      return data.keys().hasAll([
+          'fullName', 'contestTitle', 'groupName', 'specialty', 'university',
+          'teachingExperience', 'curatorialExperience', 'values',
+          'visibility', 'authorUid', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'fullName', 'contestTitle', 'groupName', 'specialty', 'university',
+          'teachingExperience', 'curatorialExperience', 'values',
+          'customPhotoDataUrl', 'visibility', 'authorUid', 'updatedAt'
+        ])
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 160
+        && data.contestTitle is string && data.contestTitle.size() >= 1 && data.contestTitle.size() <= 160
+        && data.groupName is string && data.groupName.size() >= 1 && data.groupName.size() <= 60
+        && data.specialty is string && data.specialty.size() <= 200
+        && data.university is string && data.university.size() <= 200
+        && data.teachingExperience is string && data.teachingExperience.size() <= 80
+        && data.curatorialExperience is string && data.curatorialExperience.size() <= 80
+        && data.values is list && data.values.size() >= 1 && data.values.size() <= 10
+        && data.values[0] is string && data.values[0].size() <= 80
+        && (!('customPhotoDataUrl' in data) || (data.customPhotoDataUrl is string && data.customPhotoDataUrl.size() <= 500000))
+        && data.visibility == 'public'
+        && isValidId(data.authorUid) && data.authorUid == request.auth.uid
+        && data.updatedAt == request.time;
+    }
+
+    function isValidNote(data) {
+      return data.keys().hasAll([
+          'sectionId', 'title', 'content', 'order',
+          'visibility', 'authorUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'sectionId', 'title', 'content', 'order',
+          'visibility', 'authorUid', 'createdAt', 'updatedAt'
+        ])
+        && data.sectionId is number && data.sectionId >= 1 && data.sectionId <= 15
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.content is string && data.content.size() <= 15000
+        && data.order is number && data.order >= 0 && data.order <= 10000
+        && data.visibility == 'public'
+        && isValidId(data.authorUid) && data.authorUid == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll([
+          'authorName', 'authorRole', 'authorMeta', 'message', 'dateLabel',
+          'visibility', 'authorUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'authorName', 'authorRole', 'authorMeta', 'message', 'dateLabel',
+          'visibility', 'authorUid', 'createdAt', 'updatedAt'
+        ])
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 140
+        && data.authorRole is string && data.authorRole in ['student', 'parent', 'colleague']
+        && data.authorMeta is string && data.authorMeta.size() <= 160
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 3000
+        && data.dateLabel is string && data.dateLabel.size() <= 40
+        && data.visibility == 'public'
+        && isValidId(data.authorUid) && data.authorUid == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidDocument(data) {
+      return data.keys().hasAll([
+          'sectionId', 'title', 'description', 'dateLabel',
+          'fileName', 'fileType', 'fileSize', 'order', 'chunkCount',
+          'visibility', 'authorUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'sectionId', 'title', 'description', 'dateLabel',
+          'fileName', 'fileType', 'fileSize', 'order', 'chunkCount',
+          'visibility', 'authorUid', 'createdAt', 'updatedAt'
+        ])
+        && data.sectionId is number && data.sectionId >= 1 && data.sectionId <= 15
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 240
+        && data.description is string && data.description.size() <= 2000
+        && data.dateLabel is string && data.dateLabel.size() <= 60
+        && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 240
+        && data.fileType is string && data.fileType.size() <= 120
+        && data.fileSize is number && data.fileSize >= 0 && data.fileSize <= 10485760
+        && data.order is number && data.order >= 0 && data.order <= 10000
+        && data.chunkCount is number && data.chunkCount >= 1 && data.chunkCount <= 20
+        && data.visibility == 'public'
+        && isValidId(data.authorUid) && data.authorUid == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidDocumentChunk(data) {
+      return data.keys().hasAll(['index', 'data', 'visibility', 'authorUid', 'createdAt'])
+        && data.keys().hasOnly(['index', 'data', 'visibility', 'authorUid', 'createdAt'])
+        && data.index is number && data.index >= 0 && data.index <= 19
+        && data.data is string && data.data.size() >= 1 && data.data.size() <= 650000
+        && data.visibility == 'public'
+        && isValidId(data.authorUid) && data.authorUid == request.auth.uid
+        && data.createdAt == request.time;
+    }
+
+    // ==================== Collection Rules ====================
+
+    // 1. Public Curator Monograph Profile (singleton 'main')
+    match /portfolioProfile/{profileId} {
+      allow get: if isValidId(profileId) && profileId == 'main'
+        && (resource == null || existing().visibility == 'public');
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(profileId)
+        && profileId == 'main'
+        && isValidProfile(incoming())
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(profileId)
+        && profileId == 'main'
+        && isValidProfile(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'fullName', 'contestTitle', 'groupName', 'specialty', 'university',
+          'teachingExperience', 'curatorialExperience', 'values',
+          'customPhotoDataUrl', 'authorUid', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(profileId) && profileId == 'main' && isAdmin();
+    }
+
+    // 2. Portfolio Text Notes per Section
+    match /portfolioNotes/{noteId} {
+      allow get: if isValidId(noteId) && (resource == null || existing().visibility == 'public');
+      allow list: if existing().visibility == 'public';
+      allow create: if isVerifiedUser()
+        && isValidId(noteId)
+        && isValidNote(incoming())
+        && incoming().createdAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(noteId)
+        && isValidNote(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().authorUid == existing().authorUid
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'sectionId', 'title', 'content', 'order', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(noteId) && isAdmin();
+    }
+
+    // 3. Book of Reviews & Gratitude
+    match /portfolioReviews/{reviewId} {
+      allow get: if isValidId(reviewId) && (resource == null || existing().visibility == 'public');
+      allow list: if existing().visibility == 'public';
+      allow create: if isVerifiedUser()
+        && isValidId(reviewId)
+        && isValidReview(incoming())
+        && incoming().createdAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(reviewId)
+        && isValidReview(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().authorUid == existing().authorUid
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'authorName', 'authorRole', 'authorMeta', 'message', 'dateLabel', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(reviewId) && isAdmin();
+    }
+
+    // 4. Uploaded Certificates, Photos & PDF Document Metadata
+    match /portfolioDocuments/{docId} {
+      allow get: if isValidId(docId) && (resource == null || existing().visibility == 'public');
+      allow list: if existing().visibility == 'public';
+      allow create: if isVerifiedUser()
+        && isValidId(docId)
+        && isValidDocument(incoming())
+        && incoming().createdAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(docId)
+        && isValidDocument(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().authorUid == existing().authorUid
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'sectionId', 'title', 'description', 'dateLabel', 'order', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(docId) && isAdmin();
+
+      // 5. Binary Base64 Slices (Master Gate enforces parent existence)
+      match /chunks/{chunkId} {
+        allow get: if isValidId(docId) && isValidId(chunkId)
+          && (resource == null || existing().visibility == 'public');
+        allow list: if isValidId(docId) && existing().visibility == 'public';
+        allow create: if isVerifiedUser()
+          && isValidId(docId)
+          && isValidId(chunkId)
+          && isValidDocumentChunk(incoming())
+          && isAdmin()
+          && (
+            exists(/databases/$(database)/documents/portfolioDocuments/$(docId)) ||
+            existsAfter(/databases/$(database)/documents/portfolioDocuments/$(docId))
+          );
+        allow update: if false;
+        allow delete: if isVerifiedUser() && isValidId(docId) && isValidId(chunkId) && isAdmin();
+      }
+    }
+
+    // 6. Admin Role Registry (Server-only provisioning, self-read only)
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && request.auth.uid == uid;
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+  }
+}
